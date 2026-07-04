@@ -11,6 +11,87 @@ public:
     virtual ASTNode* clone() const = 0;
 };
 
+// Class for Expression nodes (e.g., literals, identifiers, binary operations)
+class ExprASTNode : public ASTNode
+{
+public:
+    virtual ExprASTNode* clone() const = 0;
+};
+
+// Class of literal nodes (e.g., integer, float, string)
+class LiteralExprNode : public ExprASTNode
+{
+private:
+    Token literal;
+
+public:
+    // Constructor
+    LiteralExprNode(const Token& tok)
+        : literal(tok)
+    {
+    }
+    // Getter
+    const Token& getLiteral() const
+    {
+        return literal;
+    }
+    // Clone
+    LiteralExprNode* clone() const override
+    {
+        return new LiteralExprNode(literal);
+    }
+};
+
+// Class of Identifier nodes (e.g., variable names)
+class IdentifierExprNode: public ExprASTNode
+{
+    private: Token identifier;
+
+    public:
+    IdentifierExprNode(const Token& tok)
+        : identifier(tok)
+    {
+    }
+    const Token& getIdentifier() const
+    {
+        return identifier;
+    }
+    IdentifierExprNode* clone() const override
+    {
+        return new IdentifierExprNode(identifier);
+    }
+
+};
+
+//Class UnaryExprNode: for unary operations like negation, logical NOT, etc.
+class UnaryExprNode : public ExprASTNode {
+    private: Token op;
+                ExprASTNode* operand;
+    public:
+    UnaryExprNode(const Token& op, ExprASTNode* operand)
+        : op(op), operand(operand) {}
+    ~UnaryExprNode() {
+        delete operand;
+    }
+    
+    const Token& getOperator() const {
+        return op;
+    }
+    ExprASTNode* getOperand() const {
+        return operand;
+    }
+    UnaryExprNode* clone() const override {
+        return new UnaryExprNode(op, operand->clone());
+    }
+};
+
+class BinaryExprNode: public ExprASTNode{
+    private: Token 
+}
+
+
+
+
 // Class for the variables
 class VarDecLastNode: public ASTNode {
     public:
