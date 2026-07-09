@@ -5,7 +5,7 @@ private:
     std::vector<Token> tokens;
     int current = 0;
 
-    bool isAtEnd() {
+    bool isAtEnd() const {
         return current >= tokens.size() || tokens[current].type == TokenType::END_OF_FILE;
     }
 
@@ -16,16 +16,31 @@ public:
 
     virtual ~Parser() = default;
 
-    Token peek() {
-        if (isAtEnd()) return tokens.back();
+    const Token& peek() const
+    {
+        if (isAtEnd())
+            return tokens.back();
+
         return tokens[current];
     }
 
-    Token advance() {
-        if (!isAtEnd()) current++;
+    const Token& advance()
+    {
+        if (!isAtEnd())
+            current++;
+
         return tokens[current - 1];
     }
 
+    const Token& previous() const
+    {
+        return tokens[current - 1];
+    }
+    
+    Token consume(
+        TokenType expectedType,
+        const std::string& message
+    ){};
     bool match(TokenType expectedType) {
         if (isAtEnd()) return false;
         if (tokens[current].type == expectedType) {
