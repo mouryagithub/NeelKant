@@ -14,7 +14,7 @@ public:
 // Class for Expression nodes (e.g., literals, identifiers, binary operations)
 class ExprASTNode : public ASTNode
 {
-public:
+    public:
     virtual ExprASTNode* clone() const = 0;
 };
 
@@ -64,32 +64,330 @@ class IdentifierExprNode: public ExprASTNode
 };
 
 //Class UnaryExprNode: for unary operations like negation, logical NOT, etc.
-class UnaryExprNode : public ExprASTNode {
-    private: Token op;
-                ExprASTNode* operand;
-    public:
+class UnaryExprNode : public ExprASTNode
+{
+private:
+    Token op;
+    ExprASTNode* operand;
+
+public:
     UnaryExprNode(const Token& op, ExprASTNode* operand)
-        : op(op), operand(operand) {}
-    ~UnaryExprNode() {
+        : op(op),
+          operand(operand)
+    {
+    }
+
+    ~UnaryExprNode() override
+    {
         delete operand;
     }
-    
-    const Token& getOperator() const {
+
+    const Token& getOperator() const
+    {
         return op;
     }
-    ExprASTNode* getOperand() const {
+
+    ExprASTNode* getOperand() const
+    {
         return operand;
     }
-    UnaryExprNode* clone() const override {
-        return new UnaryExprNode(op, operand->clone());
+
+    UnaryExprNode* clone() const override
+    {
+        return new UnaryExprNode(
+            op,
+            operand->clone()
+        );
     }
 };
 
 class BinaryExprNode: public ExprASTNode{
-    private: Token 
-}
+    private: 
+            ExprASTNode* left;
+            Token op;
+            ExprASTNode* right;
+    public:
+
+        BinaryExprNode(ExprASTNode* left, const Token&op,ExprASTNode* right)
+            :left(left),op(op),right(right){
+            }
+        
+        ~BinaryExprNode() override{
+            delete left;
+            delete right;
+        }
+
+        const Token& getOperator() const
+        {
+            return op;
+        }
+
+        ExprASTNode* getLeft() const{
+            return left;
+        }
+        ExprASTNode* getRight() const{
+            return right;
+        }
+
+        BinaryExprNode* clone() const override{
+            return new BinaryExprNode(
+                left->clone(),
+                op,
+                right->clone()
+            );
+        }
+};
+
+//Function call Node
+
+class FunctionCallExprNode: public ExprASTNode{
+    private: Token functionName;
+            std::vector<ExprASTNode*> arguments;
+    public:
+
+        FunctionCallExprNode(const Token& functionName,const std::vector<ExprASTNode*>& arguments)
+            :functionName(functionName),arguments(arguments){
+
+        }
+
+        ~FunctionCallExprNode()override{
+            for (ExprASTNode* arg: arguments){
+                delete arg;
+            }
+        }
+
+        const Token& getFunctionName() const {
+            return functionName;
+        }
+        const std::vector<ExprASTNode*>& getArguments() const
+        {
+            return arguments;
+        }
+
+        FunctionCallExprNode* clone() const override{
+            std::vector<ExprASTNode*> clonedArguments;
+
+            for (ExprASTNode* arg : arguments)
+            {
+                clonedArguments.push_back(arg->clone());
+            }
+
+            return new FunctionCallExprNode(functionName, clonedArguments);
+        }
+};
+
+//Array acess Node
+
+class ArrayAccessExprNode: public ExprASTNode{
+
+    private:
+            ExprASTNode* array;
+            ExprASTNode* index;
+    public:
+        
+        ArrayAccessExprNode(ExprASTNode* array, ExprASTNode* index)
+            :array(array), index(index){}
+        ~ArrayAccessExprNode() override{
+            delete array;
+            delete index;
+        }
+
+        ExprASTNode* getArray() const{
+            return array;
+        }
+        ExprASTNode* getIndex() const{
+            return index;
+        }
+
+        ArrayAccessExprNode* clone() const override{
+            return new ArrayAccessExprNode(
+                array->clone(),
+                index->clone()
+            );
+        }
+};
+
+//cast expression Node
+class CastExprNode : public ExprASTNode
+{
+private:
+    Token targetType;
+    ExprASTNode* expression;
+
+public:
+    // Constructor
+    CastExprNode(
+        const Token& targetType,
+        ExprASTNode* expression
+    )
+        : targetType(targetType),
+          expression(expression)
+    {
+    }
+
+    // Destructor
+    ~CastExprNode() override
+    {
+        delete expression;
+    }
+
+    // Getter for target type
+    const Token& getTargetType() const
+    {
+        return targetType;
+    }
+
+    // Getter for expression
+    ExprASTNode* getExpression() const
+    {
+        return expression;
+    }
+
+    // Clone
+    CastExprNode* clone() const override
+    {
+        return new CastExprNode(
+            targetType,
+            expression->clone()
+        );
+    }
+};
 
 
+//class for Parameter Node
+
+class ParameterNode: public ASTNode{
+    private:
+            Token name;
+            Token type;
+    public:
+
+        ParameterNode(const Token& name,const Token& type)
+            :name(name),type(type){
+
+        }
+
+        const Token& getName() const{
+            return name;
+        }
+        const Token& getType() const{
+            return type;
+        }
+
+        ParameterNode* clone() const override{
+            return new ParameterNode(name,type);
+        }
+};
+
+//class for funciton Node
+class FunctionNode: public ASTNode{
+    private:
+            Token visibility;
+            Token returnType;
+            Token name;
+            std::vector<ParameterNode*> parameters;
+
+            BlockStmtASTNode* body;
+    public:
+
+        FunctionNode(const Token& visibility, const Token& returnType, const Token& name, const std::vector<ParameterNode*>& parameters, BlockStmtASTNode* body)
+            :visibility(visibility),returnType(returnType),name(name),parameters(parameters),body(body){
+        }
+
+        ~FunctionNode() override{
+            for (ParameterNode* param: parameters){
+                delete param;
+            }
+            delete body;
+        }
+
+        const Token& getVisibility() const
+        {
+            return visibility;
+        }
+
+        const Token& getReturnType() const
+        {
+            return returnType;
+        }
+
+        const Token& getName() const
+        {
+            return name;
+        }
+
+        const std::vector<ParameterNode*>& getParameters() const
+        {
+            return parameters;
+        }
+
+        BlockStmtASTNode* getBody() const
+        {
+            return body;
+        }
+
+        FunctionNode* clone() const override
+        {
+            std::vector<ParameterNode*> clonedParameters;
+
+            for (ParameterNode* param : parameters)
+            {
+                clonedParameters.push_back(param->clone());
+            }
+
+            return new FunctionNode(
+                visibility,
+                returnType,
+                name,
+                clonedParameters,
+                static_cast<BlockStmtASTNode*>(body->clone())
+            );
+        }
+
+};
+
+
+class ProgramNode : public ASTNode
+{
+private:
+    std::vector<FunctionNode*> functions;
+
+public:
+
+    // Constructor
+    ProgramNode(const std::vector<FunctionNode*>& functions)
+        : functions(functions)
+    {
+    }
+
+    // Destructor
+    ~ProgramNode() override
+    {
+        for (FunctionNode* function : functions)
+        {
+            delete function;
+        }
+    }
+
+    // Getter
+    const std::vector<FunctionNode*>& getFunctions() const
+    {
+        return functions;
+    }
+
+    // Clone
+    ProgramNode* clone() const override
+    {
+        std::vector<FunctionNode*> clonedFunctions;
+
+        for (FunctionNode* function : functions)
+        {
+            clonedFunctions.push_back(function->clone());
+        }
+
+        return new ProgramNode(clonedFunctions);
+    }
+};
 
 
 // Class for the variables
@@ -172,6 +470,7 @@ class BlockStmtASTNode: public ASTNode{
         return new BlockStmtASTNode(clonedStatements);
     }
 
+    
 };
 
 class IfStmtASTNode: public ASTNode{
