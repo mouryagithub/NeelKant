@@ -49,4 +49,37 @@ private:
     ASTNode* parseReturnStatement();
     ASTNode* parseCaseStatement();
     void synchronize();
+
+    // ===== Expression Parser =====
+    ExprASTNode* parseExpression();
+
+    ExprASTNode* parseAssignmentExpression();
+
+    ExprASTNode* parseLogicalOr();
+
+    ExprASTNode* parseLogicalAnd();
+
+    ExprASTNode* parseEquality();
+
+    ExprASTNode* parseComparison();
+
+    ExprASTNode* parseAddition();
+
+    ExprASTNode* parseMultiplication();
+
+    ExprASTNode* parseUnary();
+
+    ExprASTNode* parsePostfix();
+
+    ExprASTNode* parsePrimary();
+
+
+    // ===== Function Parser =====
+    ParameterNode* parseParameter();
+
+    std::vector<ParameterNode*> parseParameterList();
+
+    FunctionNode* parseFunction();
+
+    ProgramNode* parseProgram();
 };
